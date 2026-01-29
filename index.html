@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沐質清潔團隊 - 沐一室清新，質一份安心</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; scroll-behavior: smooth; }
+        /* 真誠典雅色系：深青綠 */
+        .brand-primary { background-color: #0D9488; }
+        .brand-primary-text { color: #0D9488; }
+        .brand-bg-light { background-color: #F0FDFA; }
+        .line-green { background-color: #06C755; }
+        
+        .hero-gradient { background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.7) 100%); }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 導覽列穩定化 */
+        nav { height: 80px; box-sizing: border-box; }
+        #nav-brand-area { 
+            /* 防止渲染閃動的核心設定 */
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            will-change: transform;
+            min-width: 200px;
+        }
+
+        /* 首頁照片輪播 */
+        .hero-slider-container { position: relative; height: 95vh; overflow: hidden; background: #000; z-index: 1; }
+        .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease-in-out; z-index: 1; }
+        .hero-slide.active { opacity: 1; z-index: 2; }
+        
+        /* 側邊欄動畫 */
+        #booking-drawer { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000; }
+        .drawer-open { transform: translateX(0) !important; }
+
+        /* 影片容器 */
+        .video-container { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 2.5rem; overflow: hidden; }
+
+        .brand-logo-img { height: 48px; width: auto; object-fit: contain; }
+
+        /* 諮詢卡片 */
+        .service-select-card { border: 2px solid #f3f4f6; transition: all 0.2s; cursor: pointer; }
+        .service-select-card.selected { border-color: #0D9488; background-color: #F0FDFA; }
+
+        /* 品質保證卡片 */
+        .guarantee-card { background: #fff; border: 1px solid #f1f5f9; transition: all 0.3s ease; border-radius: 2.5rem; }
+        .guarantee-card:hover { border-color: #0D9488; transform: translateY(-5px); box-shadow: 0 20px 40px -10px rgba(13, 148, 136, 0.1); }
+
+        .intro-scroll-container {
+            scroll-snap-type: x mandatory;
+            display: flex;
+            overflow-x: auto;
+            gap: 1.5rem;
+            padding-bottom: 2rem;
+            scroll-behavior: smooth;
+        }
+        .intro-card { scroll-snap-align: center; flex: 0 0 85%; max-width: 420px; }
+        @media (min-width: 768px) { .intro-card { flex: 0 0 380px; } }
+    </style>
+</head>
+<body class="bg-white text-slate-800 overflow-x-hidden">
+
+    <!-- 導覽列 -->
+    <nav class="fixed top-0 w-full z-[100] bg-white border-b border-slate-100 shadow-sm px-4 flex items-center">
+        <div class="max-w-7xl mx-auto w-full flex justify-between items-center">
+            <!-- 左上角 Logo 區 (已強化穩定性) -->
+            <div id="nav-brand-area" class="flex items-center space-x-3 cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+                <img src="image_3247d2.png" alt="沐質團隊" class="brand-logo-img flex-shrink-0" onerror="this.src='https://via.placeholder.com/100?text=Logo'">
+                <div class="flex flex-col whitespace-nowrap">
+                    <span class="text-xl md:text-2xl font-black tracking-widest text-slate-900 leading-none">沐質清潔團隊</span>
+                    <span class="text-[10px] text-teal-600 font-bold tracking-tight mt-1">沐一室清新，質一份安心。</span>
+                </div>
+            </div>
+
+            <!-- 桌面版選單 -->
+            <div class="hidden md:flex space-x-10 items-center">
+                <a href="#cases" class="text-slate-600 hover:text-teal-600 transition-colors font-bold tracking-wider">案例分享</a>
+                <a href="#service-detail" class="text-slate-600 hover:text-teal-600 transition-colors font-bold tracking-wider">區域詳解</a>
+                <a href="#pricing" class="text-slate-600 hover:text-teal-600 transition-colors font-bold tracking-wider">費用說明</a>
+                <button onclick="openDrawer()" class="brand-primary text-white px-8 py-2.5 rounded-full font-black hover:opacity-90 shadow-md active:scale-95 transition-all">
+                    LINE 諮詢
+                </button>
+            </div>
+
+            <div class="md:hidden"><button id="mobile-menu-btn" class="text-slate-600 p-2"><i data-lucide="menu" class="w-8 h-8"></i></button></div>
+        </div>
+    </nav>
+
+    <!-- 手機版選單 -->
+    <div id="mobile-menu" class="hidden fixed inset-x-0 top-20 z-[90] bg-white border-b py-6 px-6 space-y-4 shadow-xl text-center font-bold">
+        <a href="#cases" class="block py-3 text-lg text-slate-600" onclick="toggleMobileMenu()">案例分享</a>
+        <a href="#service-detail" class="block py-3 text-slate-600" onclick="toggleMobileMenu()">區域詳解</a>
+        <a href="#pricing" class="block py-3 text-slate-600" onclick="toggleMobileMenu()">費用說明</a>
+        <button onclick="openDrawer(); toggleMobileMenu()" class="w-full brand-primary py-4 rounded-2xl text-xl text-white">LINE 諮詢</button>
+    </div>
+
+    <!-- 右側懸浮功能 -->
+    <div class="fixed right-6 bottom-10 z-[60] flex flex-col space-y-4">
+        <button onclick="openDrawer()" class="w-16 h-16 brand-primary rounded-2xl shadow-2xl flex items-center justify-center hover:scale-110 transition-transform border-4 border-white shadow-teal-900/20"><i data-lucide="message-square" class="text-white w-8 h-8"></i></button>
+        <a href="https://line.me/ti/p/@971zhicr" target="_blank" class="w-16 h-16 line-green rounded-2xl shadow-2xl flex items-center justify-center hover:scale-110 transition-transform border-4 border-white"><img src="https://upload.wikimedia.org/wikipedia/commons/4/41/LINE_logo.svg" alt="LINE" class="w-9 h-9 brightness-0 invert"></a>
+    </div>
+
+    <!-- 諮詢側邊欄 -->
+    <div id="drawer-overlay" class="fixed inset-0 bg-slate-900/60 z-[900] hidden opacity-0 transition-opacity duration-300" onclick="closeDrawer()"></div>
+    <div id="booking-drawer" class="fixed top-0 right-0 h-full w-full max-w-lg bg-white translate-x-full shadow-2xl overflow-y-auto no-scrollbar font-bold border-l border-slate-100">
+        <div class="p-8 md:p-12">
+            <div class="flex justify-between items-center mb-10 text-slate-900">
+                <h2 class="text-3xl font-black tracking-widest uppercase">諮詢預約</h2>
+                <button onclick="closeDrawer()" class="text-slate-400 hover:text-slate-900 transition-colors"><i data-lucide="x" class="w-8 h-8"></i></button>
+            </div>
+
+            <div class="space-y-10">
+                <div>
+                    <label class="block text-sm font-black mb-4 text-slate-400 uppercase tracking-[0.2em]">1. 選擇感興趣的服務</label>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div onclick="selectMinimalService('居家清潔', this)" class="service-select-card selected p-5 rounded-[1.5rem] flex items-center space-x-4">
+                            <div class="icon-box w-12 h-12 brand-primary rounded-xl flex items-center justify-center shadow-sm"><i data-lucide="home" class="w-6 h-6 text-white"></i></div>
+                            <span class="text-lg font-black text-slate-800">居家清潔</span>
+                        </div>
+                        <div onclick="selectMinimalService('專項清潔 (裝潢/大掃除)', this)" class="service-select-card p-5 rounded-[1.5rem] flex items-center space-x-4">
+                            <div class="icon-box w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center shadow-sm"><i data-lucide="sparkles" class="w-6 h-6 text-slate-400"></i></div>
+                            <span class="text-lg font-black text-slate-800">專項清潔 (裝潢/大掃除)</span>
+                        </div>
+                        <div onclick="selectMinimalService('套房退租', this)" class="service-select-card p-5 rounded-[1.5rem] flex items-center space-x-4">
+                            <div class="icon-box w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center shadow-sm"><i data-lucide="key" class="w-6 h-6 text-slate-400"></i></div>
+                            <span class="text-lg font-black text-slate-800">套房退租</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-black mb-4 text-slate-400 uppercase tracking-[0.2em]">2. 如何稱呼您？</label>
+                    <input type="text" id="minimal_name" placeholder="您的姓氏 (例: 林先生 / 吳小姐)" class="w-full p-5 rounded-2xl border-2 border-slate-100 bg-slate-50 text-lg font-black outline-none focus:bg-white focus:border-teal-500 transition-all">
+                </div>
+
+                <div class="pt-6">
+                    <button onclick="sendLineMessage()" class="w-full brand-primary text-white py-6 rounded-3xl font-black text-2xl shadow-xl hover:opacity-90 active:scale-95 transition-all flex items-center justify-center">
+                        <i data-lucide="send" class="w-8 h-8 mr-3 text-white"></i>
+                        <span>傳送諮詢訊息</span>
+                    </button>
+                    <p class="text-center text-slate-400 mt-6 text-sm font-medium leading-relaxed">諮詢完全免費。點擊後會直接跳轉 LINE 官方帳號對話，<br>溝通需求與預算最安心。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首頁十張照片輪播 -->
+    <section class="hero-slider-container">
+        <div id="hero-slides-wrapper"></div>
+        <button onclick="prevSlide()" class="absolute left-6 top-1/2 -translate-y-1/2 z-10 w-16 h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/30 transition-all shadow-xl"><i data-lucide="chevron-left" class="w-10 h-10 mx-auto"></i></button>
+        <button onclick="nextSlide()" class="absolute right-6 top-1/2 -translate-y-1/2 z-10 w-16 h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/30 transition-all shadow-xl"><i data-lucide="chevron-right" class="w-10 h-10 mx-auto"></i></button>
+        <div id="hero-indicators" class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex space-x-3"></div>
+    </section>
+
+    <!-- 三大品質保證 -->
+    <section class="py-24 bg-white px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-widest uppercase mb-16">三大品質保證</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="guarantee-card p-10">
+                    <div class="w-20 h-20 brand-bg-light rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm text-teal-600"><i data-lucide="zap" class="w-10 h-10"></i></div>
+                    <h4 class="text-2xl font-black mb-4 text-slate-900">快速且不限時</h4>
+                    <p class="text-slate-500 font-bold leading-relaxed text-lg">不用擔心人員為增加時數而拖時間，施作完成且驗收滿意為止。</p>
+                </div>
+                <div class="guarantee-card p-10 border-2 border-teal-100 bg-teal-50/20 z-10 scale-105 shadow-xl">
+                    <div class="w-20 h-2 brand-primary rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-lg text-white"><i data-lucide="message-square-more" class="w-10 h-10"></i></div>
+                    <h4 class="text-2xl font-black mb-4 text-slate-900">先溝通再預約</h4>
+                    <p class="text-slate-500 font-bold leading-relaxed text-lg">諮詢了解需求不用擔心要馬上預約，資訊透明服務最安心。</p>
+                </div>
+                <div class="guarantee-card p-10">
+                    <div class="w-20 h-2 brand-bg-light rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm text-teal-600"><i data-lucide="book-open-check" class="w-10 h-10"></i></div>
+                    <h4 class="text-2xl font-black mb-4 text-slate-900">記憶清潔需求</h4>
+                    <p class="text-slate-500 font-bold leading-relaxed text-lg">不用擔心施作後沒清乾淨，我們會精確記錄您的細項要求。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 費用說明 -->
+    <section id="pricing" class="py-32 bg-slate-50 px-6">
+        <div class="max-w-[1440px] mx-auto text-center">
+            <h2 class="text-5xl md:text-8xl font-black text-slate-900 tracking-tighter uppercase mb-6">服務收費標準</h2>
+            <div class="w-24 h-2 brand-primary mx-auto rounded-full mb-20"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 text-left">
+                <!-- 核心方案 -->
+                <div class="bg-white p-12 rounded-[4rem] border-2 border-slate-100 shadow-2xl relative transition-all group hover:-translate-y-2">
+                    <div class="absolute top-0 right-12 brand-primary text-white px-6 py-2 rounded-b-2xl text-xs font-black uppercase">核心方案</div>
+                    <h3 class="text-4xl font-black mb-8 text-slate-900">居家清潔</h3>
+                    <div class="flex items-baseline mb-10 text-slate-900"><span class="text-5xl font-black brand-primary-text tracking-tighter">NT $ 500</span><span class="text-slate-400 text-xl ml-2 font-bold uppercase">/ 1H</span></div>
+                    <ul class="space-y-6 text-lg text-slate-600 mb-12 font-bold"><li>✓ 自備專業環保洗劑</li><li>✓ 全屋基礎除塵與拖拭</li><li>✓ 重點區域深度維護</li></ul>
+                    <button onclick="openMinimalDrawer('居家清潔')" class="w-full py-6 rounded-full brand-primary text-white font-black text-xl shadow-lg border-b-8 border-teal-800 hover:opacity-90 transition-all">LINE 諮詢</button>
+                </div>
+                <!-- 專業工程 -->
+                <div class="bg-white p-12 rounded-[4rem] border-4 border-teal-600 shadow-2xl relative transition-all scale-105 z-10">
+                    <div class="absolute top-0 right-12 brand-primary text-white px-6 py-2 rounded-b-2xl text-xs font-black uppercase">專業工程</div>
+                    <h3 class="text-4xl font-black mb-8 text-slate-900">專項清潔</h3>
+                    <div class="space-y-4 mb-10 font-bold text-slate-700">
+                        <div class="flex justify-between items-center border-b pb-4"><span>裝潢細清</span><span class="text-2xl font-black brand-primary-text">NT 500 <small class="text-sm">/坪</small></span></div>
+                        <div class="flex justify-between items-center"><span>大掃除</span><span class="text-2xl font-black brand-primary-text">NT 450 <small class="text-sm">/坪</small></span></div>
+                    </div>
+                    <ul class="space-y-6 text-lg text-slate-600 mb-12 font-bold"><li>✓ 專業工班進場施作</li><li>✓ 工業級大馬力設備輔助</li><li>✓ 漆點、粉塵徹底清除</li></ul>
+                    <button onclick="openMinimalDrawer('專項清潔 (裝潢/大掃除)')" class="w-full py-6 rounded-full brand-primary text-white font-black text-xl shadow-lg border-b-8 border-teal-800 hover:opacity-90 transition-all">LINE 諮詢</button>
+                </div>
+                <!-- 精緻套房 -->
+                <div class="bg-white p-12 rounded-[4rem] border-2 border-slate-100 shadow-2xl relative transition-all group hover:-translate-y-2">
+                    <div class="absolute top-0 right-12 brand-primary text-white px-6 py-2 rounded-b-2xl text-xs font-black uppercase">精緻套房</div>
+                    <h3 class="text-4xl font-black mb-8 text-slate-900 uppercase">套房退租</h3>
+                    <div class="space-y-4 mb-10 font-bold text-slate-700">
+                        <div class="flex justify-between items-center border-b pb-4"><span>5-9 坪</span><span class="text-2xl font-black brand-primary-text">NT 2500</span></div>
+                        <div class="flex justify-between items-center"><span>10-15 坪</span><span class="text-2xl font-black brand-primary-text">NT 3500</span></div>
+                    </div>
+                    <ul class="space-y-6 text-lg text-slate-600 mb-12 font-bold"><li>✓ 恢復屋況利於點交退租</li><li>✓ 浴室、廚房油汙深層處理</li><li>✓ 極細清施作服務標準</li></ul>
+                    <button onclick="openMinimalDrawer('套房退租')" class="w-full py-6 rounded-full brand-primary text-white font-black text-xl shadow-lg border-b-8 border-teal-800 hover:opacity-90 transition-all">LINE 諮詢</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 區域詳解 (完整五個區塊) -->
+    <section id="service-detail" class="py-32 bg-white overflow-hidden border-t border-slate-50 text-slate-900 font-bold">
+        <div class="max-w-7xl mx-auto px-6 relative text-center">
+            <h2 class="text-4xl md:text-6xl font-black mb-6 tracking-widest uppercase text-slate-900">沐質團隊區域詳解</h2>
+            <p class="text-slate-400 mb-20 text-xl font-bold uppercase tracking-widest">極致精神。細心照護。</p>
+            <div id="intro-scroller" class="intro-scroll-container no-scrollbar text-left">
+                <div class="intro-card"><div class="bg-white rounded-[4rem] overflow-hidden shadow-2xl h-full border-2 border-slate-50 hover:border-teal-400 transition-all"><img src="https://images.unsplash.com/photo-1556912177-f51307221657?auto=format&fit=crop&q=80&w=800" class="h-72 w-full object-cover"><div class="p-12"><h4 class="font-black text-3xl mb-8 tracking-widest text-slate-900 text-center md:text-left">廚房區域</h4><ul class="text-lg space-y-4 text-slate-600 font-bold"><li>✓ 抽油煙機表面除油</li><li>✓ 瓦斯台及流理台去汙</li><li><li>✓ 牆面磁磚細緻擦拭</li><li>✓ 排水孔與濾網清理</li><li>✓ 地板除油專業刷洗</li></ul></div></div></div>
+                <div class="intro-card"><div class="bg-white rounded-[4rem] overflow-hidden shadow-2xl h-full border-2 border-slate-50 hover:border-teal-400 transition-all"><img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=800" class="h-72 w-full object-cover"><div class="p-12"><h4 class="font-black text-3xl mb-8 tracking-widest text-slate-900 text-center md:text-left">衛浴空間</h4><ul class="text-lg space-y-4 text-gray-600 font-bold"><li>✓ 馬桶及洗手台刷洗</li><li>✓ 龍頭水垢拋光復原</li><li>✓ 乾溼分離隔板除垢</li><li>✓ 磁磚縫隙深度清潔</li><li>✓ 通風扇外蓋除塵</li></ul></div></div></div>
+                <div class="intro-card"><div class="bg-white rounded-[4rem] overflow-hidden shadow-2xl h-full border-2 border-slate-50 hover:border-teal-400 transition-all"><img src="https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&q=80&w=800" class="h-72 w-full object-cover"><div class="p-12"><h4 class="font-black text-3xl mb-8 tracking-widest text-slate-900 text-center md:text-left">客廳起居</h4><ul class="text-lg space-y-4 text-gray-600 font-bold"><li>✓ 地板除塵吸塵濕拖</li><li>✓ 沙發整理除塵整理</li><li>✓ 櫃體桌面精細除塵</li><li>✓ 窗框溝槽面板擦拭</li><li>✓ 電器表面靜電除塵</li></ul></div></div></div>
+                <div class="intro-card"><div class="bg-white rounded-[4rem] overflow-hidden shadow-2xl h-full border-2 border-slate-100 hover:border-teal-400 transition-all"><img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&q=80&w=800" class="h-72 w-full object-cover"><div class="p-12"><h4 class="font-black text-3xl mb-8 tracking-widest text-slate-900 text-center md:text-left">臥室區域</h4><ul class="text-lg space-y-4 text-gray-600 font-bold"><li>✓ 床鋪整理與枕頭除塵</li><li>✓ 衣櫃系統櫃外部擦拭</li><li>✓ 書桌層架及床頭整理</li><li>✓ 地板角落細緻積塵處理</li><li>✓ 窗台及房門溝槽清理</li></ul></div></div></div>
+                <div class="intro-card"><div class="bg-white rounded-[4rem] overflow-hidden shadow-2xl h-full border-2 border-slate-100 hover:border-teal-400 transition-all"><img src="https://images.unsplash.com/photo-1521783593447-5702b9bfd267?auto=format&fit=crop&q=80&w=800" class="h-72 w-full object-cover"><div class="p-12"><h4 class="font-black text-3xl mb-8 tracking-widest text-slate-900 text-center md:text-left">陽台與窗戶</h4><ul class="text-lg space-y-4 text-gray-600 font-bold"><li>✓ 陽台地板沖刷與拖拭</li><li>✓ 欄杆、女兒牆與排水清理</li><li>✓ 窗戶玻璃內側與邊框清潔</li><li>✓ 窗框凹槽積塵細緻吸除</li><li>✓ 紗窗表面除塵與基礎擦拭</li></ul></div></div></div>
+            </div>
+            <div class="flex justify-center space-x-12 mt-16 text-slate-900">
+                <button onclick="scrollSection('intro-scroller', 'left')" class="p-8 rounded-full bg-white shadow-2xl hover:brand-primary hover:text-white transition-all border-4 border-slate-50"><i data-lucide="chevron-left" class="w-10 h-10"></i></button>
+                <button onclick="scrollSection('intro-scroller', 'right')" class="p-8 rounded-full bg-white shadow-2xl hover:brand-primary hover:text-white transition-all border-4 border-slate-50"><i data-lucide="chevron-right" class="w-10 h-10"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="bg-slate-950 text-white py-32 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-center mb-10 transform scale-150"><img src="image_3247d2.png" alt="Logo" class="h-24 grayscale opacity-40 hover:opacity-100 transition-all"></div>
+            <p class="text-6xl font-black tracking-[0.5em] mb-4 text-white/90 uppercase">沐質清潔團隊</p>
+            <p class="text-teal-500 mb-20 tracking-[0.4em] text-2xl font-light font-bold">沐一室清新，質一份安心。</p>
+            <div class="w-40 h-1 brand-primary mx-auto mb-16 rounded-full opacity-30"></div>
+            <p class="text-slate-600 text-sm tracking-[0.3em] font-black uppercase text-center">&copy; 2026 Mu Zhi Cleaning Team. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let selectedService = "居家清潔";
+        let currentSlide = 0;
+
+        // 手機選單
+        window.toggleMobileMenu = () => document.getElementById('mobile-menu').classList.toggle('hidden');
+
+        // 服務項目選擇
+        window.selectMinimalService = (name, el) => {
+            selectedService = name;
+            document.querySelectorAll('.service-select-card').forEach(card => {
+                card.classList.remove('selected', 'border-teal-500', 'bg-teal-50');
+                const iconBox = card.querySelector('.icon-box');
+                if (iconBox) {
+                    iconBox.classList.remove('brand-primary');
+                    iconBox.classList.add('bg-slate-100');
+                    const svg = iconBox.querySelector('svg');
+                    if (svg) svg.style.color = '#94a3b8';
+                }
+            });
+            el.classList.add('selected', 'border-teal-500', 'bg-teal-50');
+            const targetIconBox = el.querySelector('.icon-box');
+            if (targetIconBox) {
+                targetIconBox.classList.remove('bg-slate-100');
+                targetIconBox.classList.add('brand-primary');
+                const svg = targetIconBox.querySelector('svg');
+                if (svg) svg.style.color = '#ffffff';
+            }
+        };
+
+        window.openDrawer = () => {
+            document.getElementById('booking-drawer').classList.add('drawer-open');
+            const overlay = document.getElementById('drawer-overlay');
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.style.opacity = '1', 10);
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.openMinimalDrawer = (service) => {
+            selectedService = service;
+            document.querySelectorAll('.service-select-card').forEach(card => {
+                if(card.innerText.includes(service)) window.selectMinimalService(service, card);
+            });
+            window.openDrawer();
+        };
+
+        window.closeDrawer = () => {
+            document.getElementById('booking-drawer').classList.remove('drawer-open');
+            const overlay = document.getElementById('drawer-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+            document.body.style.overflow = '';
+        };
+
+        // LINE 諮詢發送
+        window.sendLineMessage = function() {
+            const name = document.getElementById('minimal_name').value;
+            if(!name) { alert("請填寫您的姓氏，以便團隊專員稱呼您。"); return; }
+            const msg = `您好，我是 ${name}，我想諮詢沐質清潔團隊的服務項目！\n----------------------\n🏠 諮詢類別：${selectedService}\n----------------------\n請專員與我真人對話溝通。`;
+            window.location.href = `https://line.me/R/oaMessage/@971zhicr/?${encodeURIComponent(msg)}`;
+        };
+
+        window.toggleLineModal = () => {
+            const m = document.getElementById('line-modal');
+            const c = document.getElementById('line-modal-content');
+            if(m && c) {
+                if(m.classList.contains('hidden')) {
+                    m.classList.remove('hidden');
+                    setTimeout(() => c.classList.add('scale-100', 'opacity-100'), 10);
+                } else {
+                    c.classList.remove('scale-100', 'opacity-100');
+                    setTimeout(() => m.classList.add('hidden'), 300);
+                }
+            }
+        };
+
+        // 輪播生成
+        const heroData = [
+            "https://images.unsplash.com/photo-1581578731548-c64695ce6958?q=80&w=2000",
+            "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?q=80&w=2000",
+            "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=2000",
+            "https://images.unsplash.com/photo-1556912177-f51307221657?q=80&w=2000",
+            "https://images.unsplash.com/photo-1554995207-c18c203602cb?q=80&w=2000",
+            "https://images.unsplash.com/photo-1540518614846-7eded433c457?q=80&w=2000",
+            "https://images.unsplash.com/photo-1521783593447-5702b9bfd267?q=80&w=2000",
+            "https://images.unsplash.com/photo-1563453392212-326f5e854473?q=80&w=2000",
+            "https://images.unsplash.com/photo-1584622781564-1d9876a13d00?q=80&w=2000",
+            "https://images.unsplash.com/photo-1556911220-e15224bbaf47?q=80&w=2000"
+        ];
+
+        const wrapper = document.getElementById('hero-slides-wrapper');
+        const indicators = document.getElementById('hero-indicators');
+
+        heroData.forEach((img, i) => {
+            const slide = document.createElement('div');
+            slide.className = `hero-slide ${i === 0 ? 'active' : ''}`;
+            slide.innerHTML = `
+                <img src="${img}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 hero-gradient flex items-center justify-center text-center px-4">
+                    <div class="max-w-4xl text-white">
+                        <h2 class="text-6xl md:text-8xl font-black mb-6 drop-shadow-2xl tracking-[0.2em] uppercase">沐質清潔團隊</h2>
+                        <p class="text-xl md:text-3xl font-bold tracking-[0.4em] drop-shadow-lg mb-12 uppercase">沐一室清新，質一份安心。</p>
+                        <button onclick="openDrawer()" class="brand-primary text-white px-12 py-5 rounded-full font-black text-xl shadow-2xl hover:opacity-90 active:scale-95 transition-all">LINE 諮詢</button>
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(slide);
+            const dot = document.createElement('div');
+            dot.className = `indicator h-1.5 rounded-full cursor-pointer transition-all ${i === 0 ? 'brand-primary w-16' : 'bg-white/20 w-10'}`;
+            dot.onclick = () => { currentSlide = i; updateSlides(); };
+            indicators.appendChild(dot);
+        });
+
+        function updateSlides() {
+            const slides = document.querySelectorAll('.hero-slide');
+            const dots = document.querySelectorAll('.indicator');
+            slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+            dots.forEach((dot, i) => {
+                dot.className = `indicator h-1.5 rounded-full cursor-pointer transition-all ${i === currentSlide ? 'brand-primary w-16' : 'bg-white/20 w-10'}`;
+            });
+        }
+
+        window.nextSlide = () => { currentSlide = (currentSlide + 1) % heroData.length; updateSlides(); };
+        window.prevSlide = () => { currentSlide = (currentSlide - 1 + heroData.length) % heroData.length; updateSlides(); };
+        setInterval(window.nextSlide, 7000);
+
+        window.scrollSection = (id, dir) => {
+            const s = document.getElementById(id);
+            const card = s.querySelector('.intro-card');
+            if(card) {
+                const w = card.clientWidth + 48;
+                s.scrollLeft += (dir === 'left' ? -w : w);
+            }
+        };
+
+        document.getElementById('mobile-menu-btn').onclick = () => window.toggleMobileMenu();
+        window.onload = () => lucide.createIcons();
+    </script>
+</body>
+</html>
